@@ -1,6 +1,5 @@
 import json
 import os
-from distutils.dir_util import copy_tree
 import shutil
 import pandas as pd
 
@@ -29,7 +28,7 @@ def get_filename_only(file_path):
 
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
 from tensorflow.keras import applications
-from efficientnet.tfkeras import EfficientNetB0 #EfficientNetB1, EfficientNetB2, EfficientNetB3, EfficientNetB4, EfficientNetB5, EfficientNetB6, EfficientNetB7
+from tensorflow.keras.applications import EfficientNetB0
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Dense, Dropout
 from tensorflow.keras.optimizers import Adam
@@ -43,7 +42,6 @@ val_path = os.path.join(dataset_path, 'val')
 test_path = os.path.join(dataset_path, 'test')
 
 train_datagen = ImageDataGenerator(
-    rescale = 1/255,    #rescale the tensor values to [0,1]
     rotation_range = 10,
     width_shift_range = 0.1,
     height_shift_range = 0.1,
@@ -63,27 +61,22 @@ train_generator = train_datagen.flow_from_directory(
     #save_to_dir = tmp_debug_path
 )
 
-val_datagen = ImageDataGenerator(
-    rescale = 1/255    #rescale the tensor values to [0,1]
-)
+val_datagen = ImageDataGenerator()
 
 val_generator = val_datagen.flow_from_directory(
     directory = val_path,
     target_size = (input_size, input_size),
     color_mode = "rgb",
-    class_mode = "binary",  #"categorical", "binary", "sparse", "input"
+    class_mode = "binary",
     batch_size = batch_size_num,
     shuffle = True
-    #save_to_dir = tmp_debug_path
 )
 
-test_datagen = ImageDataGenerator(
-    rescale = 1/255    #rescale the tensor values to [0,1]
-)
+test_datagen = ImageDataGenerator()
 
 test_generator = test_datagen.flow_from_directory(
     directory = test_path,
-    classes=['real', 'fake'],
+    classes=['fake', 'real'],
     target_size = (input_size, input_size),
     color_mode = "rgb",
     class_mode = None,
@@ -108,8 +101,7 @@ model.add(Dense(units = 1, activation = 'sigmoid'))
 model.summary()
 
 # Compile model
-model.compile(optimizer = Adam(lr=0.0001), loss='binary_crossentropy', metrics=['accuracy'])
-
+model.compile(optimizer=Adam(learning_rate=0.0001), loss='binary_crossentropy', metrics=['accuracy'])
 checkpoint_filepath = '.\\tmp_checkpoint'
 print('Creating Directory: ' + checkpoint_filepath)
 os.makedirs(checkpoint_filepath, exist_ok=True)
@@ -132,7 +124,7 @@ custom_callbacks = [
 
 # Train network
 num_epochs = 20
-history = model.fit_generator(
+history = model.fit(
     train_generator,
     epochs = num_epochs,
     steps_per_epoch = len(train_generator),
@@ -183,3 +175,17 @@ test_results = pd.DataFrame({
     "Prediction": preds.flatten()
 })
 print(test_results)
+
+test_results["Actual"] = test_generator.classes
+test_results["Predicted_Class"] = (preds.flatten() >= 0.5).astype(int)
+
+test_accuracy = (
+    test_results["Actual"] == test_results["Predicted_Class"]
+).mean()
+
+print(f"Test Accuracy: {test_accuracy:.2%}")
+
+test_results.to_csv("test_results.csv", index=False)
+pd.DataFrame(history.history).to_csv("training_history.csv", index=False)
+
+print("Training and testing results saved successfully.");
