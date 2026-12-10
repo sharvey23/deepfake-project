@@ -1,0 +1,6 @@
+Timestamp,Image,Request,Real_Score,Fake_Score,Detector_Classification,Identity_Verified,Request_Authorized,Decision,Reason
+2026-12-10T16:27:25.748053+00:00,id1_id20_0003_id1_id20_0003-000-00.png,Transfer 10000 to an external account,0.368,0.632,FAKE,False,False,BLOCKED,Independent identity verification failed
+2026-12-10T16:29:05.413887+00:00,id21_0004_id21_0004-000-00.png,Legit employee requesting financial transfer,0.225,0.775,FAKE,True,True,REVIEW REQUIRED,Verification passed but detector flagged image
+2026-12-10T16:31:15.422645+00:00,id1_id20_0003_id1_id20_0003-006-00.png,impersonator questing password,0.5705,0.4295,REAL,False,False,BLOCKED,Independent identity verification failed
+2026-12-10T16:31:54.135841+00:00,id21_0004_id21_0004-005-00.png,Authorized employee requesting account access,0.6713,0.3287,REAL,True,True,APPROVED,Identity verification and authorization passed
+2026-12-10T16:32:36.003735+00:00,id21_0004_id21_0004-005-00.png,employee requesting admin privileges,0.6713,0.3287,REAL,True,False,BLOCKED,Request authorization failed
